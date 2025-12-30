@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Kabut Lembut - Open Trip Gunung Nii</title>
+    <style>
+       /* === ANIMASI MASUK HALAMAN (KABUT LEMBUT) === */
+body.page-enter {
+    opacity: 0;
+    filter: blur(2px) brightness(1.05);
+    transition: none !important;
+}
+
+body.page-enter-active {
+    animation: mistReveal 1.5s cubic-bezier(0.34, 0, 0.6, 1) forwards;
+}
+
+@keyframes mistReveal {
+    0% {
+        opacity: 0;
+        filter: blur(4px) brightness(1.1);
+        transform: translateY(10px);
+    }
+    100% {
+        opacity: 1;
+        filter: blur(0) brightness(1);
+        transform: translateY(0);
+    }
+}
+       
+       
+       
+       /* === ANIMASI MASUK HALAMAN (KABUT LEMBUT) === */
+body.page-enter {
+  opacity: 0;
+  /* Efek kabut: sedikit blur + transparan */
+  filter: blur(2px) brightness(1.05);
+}
+
+body.page-enter-active {
+  animation: mistReveal 1s cubic-bezier(0.34, 0, 0.6, 1) forwards;
+}
+
+@keyframes mistReveal {
+  0% {
+    opacity: 0;
+    filter: blur(4px) brightness(1.1);
+    transform: translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0) brightness(1);
+    transform: translateY(0);
+  }
+}
+       
+       
+       /* Reset */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-bg: #f0f0f0;
+            --navbar-green: #00645A;
+            --navbar-green-light: #008B7E;
+            --text-dark: #333;
+            --white: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--primary-bg);
+            color: var(--text-dark);
+            overflow-x: hidden;
+        }
+
+        /* ===== NAVBAR HEADER — VERSI LEBIH HALUS & HIDUP ===== */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 1.5rem;
+            background: linear-gradient(90deg, var(--navbar-green), var(--navbar-green-light));
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+            box-shadow: 0 4px 15px rgba(0, 100, 90, 0.3);
+            transition: all 0.5s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+        }
+
+        /* Efek saat discroll */
+        body.scrolled .navbar {
+            padding: 0.8rem 1.5rem;
+            box-shadow: 0 6px 25px rgba(0, 100, 90, 0.4);
+        }
+
+        .logo {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: var(--white);
+            text-shadow: 0 0 5px rgba(255,255,255,0.7);
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+        }
+
+        .logo:hover {
+            transform: scale(1.06);
+            text-shadow: 0 0 10px #00ffaa, 0 0 20px rgba(0, 255, 170, 0.5);
+        }
+
+        .nav-icons {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .nav-icons i {
+            font-size: 1.2rem;
+            cursor: pointer;
+            color: var(--white);
+            transition: all 0.35s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            text-shadow: 0 0 4px rgba(255,255,255,0.6);
+        }
+
+        .nav-icons i:hover {
+            transform: scale(1.25) rotate(10deg);
+            color: #00ffaa;
+            text-shadow: 0 0 12px #00ffaa;
+        }
+
+        /* ===== HAMBURGER — LEBIH RESPONSIF ===== */
+        .menu-toggle {
+            position: relative;
+            width: 24px;
+            height: 18px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.3s ease;
+        }
+
+        .menu-toggle:hover {
+            transform: scale(1.05);
+        }
+
+        .menu-toggle span {
+            display: block;
+            width: 100%;
+            height: 2px;
+            background-color: var(--white);
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            box-shadow: 0 0 5px rgba(255,255,255,0.7);
+        }
+
+        .menu-toggle.active span:nth-child(1) {
+            transform: translateY(8px) rotate(45deg);
+        }
+
+        .menu-toggle.active span:nth-child(2) {
+            opacity: 0;
+        }
+
+        .menu-toggle.active span:nth-child(3) {
+            transform: translateY(-8px) rotate(-45deg);
+        }
+
+        /* ===== SIDEBAR — BOUNCE EFFECT ===== */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: -300px;
+            width: 300px;
+            height: 100vh;
+            background: linear-gradient(135deg, var(--navbar-green), var(--navbar-green-light));
+            transition: left 0.6s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            z-index: 999;
+            padding-top: 4rem;
+            box-shadow: 5px 0 30px rgba(0,0,0,0.6);
+        }
+
+        .sidebar.active {
+            left: 0;
+        }
+
+        .sidebar ul {
+            list-style: none;
+            padding: 1.5rem 2rem;
+        }
+
+        .sidebar li {
+            padding: 1rem 0;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+            opacity: 0;
+            transform: translateX(-30px);
+        }
+
+        .sidebar.active li {
+            animation: slideInBounce 0.5s forwards;
+            animation-delay: calc(var(--i) * 0.1s);
+        }
+
+        @keyframes slideInBounce {
+            0% { opacity: 0; transform: translateX(-30px); }
+            60% { transform: translateX(5px); }
+            100% { opacity: 1; transform: translateX(0); }
+        }
+
+        .sidebar li:nth-child(1) { --i: 1; }
+        .sidebar li:nth-child(2) { --i: 2; }
+        .sidebar li:nth-child(3) { --i: 3; }
+        .sidebar li:nth-child(4) { --i: 4; }
+
+        .sidebar li a {
+            color: var(--white);
+            text-decoration: none;
+            font-size: 1.1rem;
+            display: block;
+            padding: 0.5rem 0;
+            transition: all 0.3s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+        }
+
+        .sidebar li a:hover {
+            color: #00ffaa;
+            padding-left: 0.8rem;
+            text-shadow: 0 0 8px #00ffaa;
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            z-index: 998;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease;
+        }
+
+        .overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* ===== HERO SECTION — GAMBAR BULAT ===== */
+        .main-content {
+            margin-top: 80px;
+            padding: 0 10%;
+            display: flex;
+            align-items: center;
+            gap: 5%;
+            min-height: 80vh;
+        }
+
+        .hero-image img {
+            width: 100%;
+            max-width: 400px;
+            border-radius: 50%; /* 👉 BULAT */
+            box-shadow: 0 10px 30px rgba(0,100,90,0.2);
+            border: 5px solid var(--navbar-green); /* Opsional: tambah border hijau */
+        }
+
+        .hero-texts h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .hero-texts h2 {
+            font-size: 3rem;
+            font-weight: bold;
+            margin-bottom: 1.5rem;
+            color: var(--navbar-green);
+        }
+
+        .typing-container {
+            display: flex;
+            align-items: center;
+            margin-bottom: 25px;
+            min-height: 60px;
+        }
+
+        .typing-line {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--navbar-green);
+            white-space: nowrap;
+        }
+
+        .typing-cursor {
+            display: inline-block;
+            width: 3px;
+            height: 1.8rem;
+            background-color: var(--navbar-green);
+            margin-left: 4px;
+            animation: blink 1s infinite;
+            vertical-align: middle;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        .hero-texts p {
+            color: var(--text-dark);
+            line-height: 1.7;
+            margin-bottom: 1.5rem;
+            max-width: 600px;
+        }
+
+        /* ===== SOCIAL ICONS ===== */
+        .social-icons {
+            display: flex;
+            gap: 20px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .social-link {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            background: var(--white);
+            color: var(--navbar-green);
+            font-size: 1.4rem;
+            text-decoration: none;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .social-link::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.5), transparent);
+            transition: left 0.8s;
+        }
+
+        .social-link:hover::before {
+            left: 100%;
+        }
+
+        .social-link:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 6px 18px rgba(0,100,90,0.25);
+        }
+
+        .social-link.whatsapp:hover { color: #25D366; }
+        .social-link.instagram:hover { color: #E1306C; }
+        .social-link.tiktok:hover { color: #000000; }
+
+        /* Responsive */
+        @media (max-width: 992px) {
+            .main-content {
+                flex-direction: column;
+                text-align: center;
+                padding: 0 20px;
+            }
+            .hero-texts h1 { font-size: 2rem; }
+            .hero-texts h2 { font-size: 2.5rem; }
+            .typing-line { font-size: 1.5rem; }
+            .typing-cursor { height: 1.5rem; }
+            .social-icons {
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hero-texts h1 { font-size: 1.8rem; }
+            .hero-texts h2 { font-size: 2.2rem; }
+            .typing-line { font-size: 1.3rem; }
+            .typing-cursor { height: 1.3rem; }
+            .social-link {
+                width: 50px;
+                height: 50px;
+                font-size: 1.3rem;
+            }
+        }
+
+        /* === MODAL KELUAR (CONFIRM EXIT) === */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0,0,0,0.6);
+  z-index: 9999;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.3s ease;
+}
+
+.modal-overlay.active {
+  opacity: 1;
+  visibility: visible;
+}
+
+.modal-box {
+  background: white;
+  padding: 2rem;
+  border-radius: 12px;
+  text-align: center;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+  transform: scale(0.9);
+  transition: transform 0.3s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+}
+
+.modal-overlay.active .modal-box {
+  transform: scale(1);
+}
+
+.modal-title {
+  font-size: 1.5rem;
+  margin-bottom: 1rem;
+  color: #333;
+}
+
+.modal-message {
+  margin-bottom: 1.5rem;
+  color: #555;
+}
+
+.modal-buttons {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+}
+
+.modal-btn {
+  padding: 0.6rem 1.2rem;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: all 0.2s ease;
+}
+
+.modal-btn.yes {
+  background-color: #00ffaa;
+  color: #000;
+}
+
+.modal-btn.no {
+  background-color: #f0f0f0;
+  color: #333;
+}
+
+.modal-btn.yes:hover {
+  background-color: #00e699;
+  transform: scale(1.05);
+}
+
+.modal-btn.no:hover {
+  background-color: #e0e0e0;
+  transform: scale(1.05);
+}
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="logo">Kabut Lembut</div>
+        <div class="nav-icons">
+             <i class="fas fa-cog" onclick="showExitModal()" style="cursor: pointer;" title="Keluar"></i>
+             <div class="menu-toggle" id="menu-toggle">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="about.html">Perjalanan</a></li>
+            <li><a href="trip.html">Trip</a></li>
+            <li><a href="kontak.html">Kontak</a></li>
+        </ul>
+    </div>
+
+    <!-- Overlay -->
+    <div class="overlay" id="overlay"></div>
+
+    <!-- Hero Section -->
+    <section class="main-content" id="home">
+        <div class="hero-image">
+            <img src="logo.png" alt="Kabut Lembut" />
+        </div>
+        <div class="hero-texts">
+            <h1>Hello, Guys</h1>
+            <h2>Welcome to Kabut Lembut</h2>
+            <div class="typing-container">
+                <span class="typing-line" id="typedText"></span>
+                <span class="typing-cursor" id="cursor"></span>
+            </div>
+            <p>
+                Ini adalah website kita, 
+                jadi di website ini kalian bisa melihat perjalanan,atau kenangan yang terjadi kemarin.
+            </p>
+            <p>
+                Setiap langkahmu pasti masuk di sini — dari basecamp hingga puncak!
+            </p>
+            <div class="social-icons">
+                <a href="https://wa.me/6285767510188" target="_blank" class="social-link whatsapp" aria-label="WhatsApp">
+                    <i class="fab fa-whatsapp"></i>
+                </a>
+                <a href="kosong karena belum buat" target="_blank" class="social-link instagram" aria-label="Instagram">
+                    <i class="fab fa-instagram"></i>
+                </a>
+                <a href="kosong karena belum buat" target="_blank" class="social-link tiktok" aria-label="TikTok">
+                    <i class="fab fa-tiktok"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // Sidebar Toggle
+        const menuToggle = document.getElementById('menu-toggle');
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('overlay');
+
+        menuToggle.addEventListener('click', () => {
+            menuToggle.classList.toggle('active');
+            sidebar.classList.toggle('active');
+            overlay.classList.toggle('active');
+        });
+
+        overlay.addEventListener('click', () => {
+            menuToggle.classList.remove('active');
+            sidebar.classList.remove('active');
+            overlay.classList.remove('active');
+        });
+
+        document.querySelectorAll('.sidebar li a').forEach(link => {
+            link.addEventListener('click', () => {
+                menuToggle.classList.remove('active');
+                sidebar.classList.remove('active');
+                overlay.classList.remove('active');
+            });
+        });
+
+        // Typing Effect
+        window.addEventListener('DOMContentLoaded', () => {
+            const text = "Membawa Petualangan ke Puncak Tertinggi";
+            const typedText = document.getElementById('typedText');
+            const cursor = document.getElementById('cursor');
+
+            let i = 0;
+            const interval = setInterval(() => {
+                if (i < text.length) {
+                    typedText.textContent += text.charAt(i);
+                    i++;
+                } else {
+                    clearInterval(interval);
+                    cursor.style.animation = 'none';
+                    cursor.style.opacity = '1';
+                }
+            }, 100);
+        });
+
+        // Navbar scroll effect
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                document.body.classList.add('scrolled');
+            } else {
+                document.body.classList.remove('scrolled');
+            }
+        });
+
+        // Fungsi untuk menampilkan modal keluar
+function showExitModal() {
+  const modalOverlay = document.createElement('div');
+  modalOverlay.className = 'modal-overlay';
+  modalOverlay.innerHTML = `
+    <div class="modal-box">
+      <h3 class="modal-title">Keluar dari Halaman?</h3>
+      <p class="modal-message">Anda akan kembali ke halaman awal.</p>
+      <div class="modal-buttons">
+        <button class="modal-btn no" onclick="closeExitModal()">Batal</button>
+        <button class="modal-btn yes" onclick="confirmExit()">Keluar</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(modalOverlay);
+
+  // Tampilkan dengan animasi
+  setTimeout(() => {
+    modalOverlay.classList.add('active');
+  }, 10);
+
+  // Tutup jika klik luar modal
+  modalOverlay.addEventListener('click', function(e) {
+    if (e.target === modalOverlay) {
+      closeExitModal();
+    }
+  });
+}
+
+// Fungsi tutup modal
+function closeExitModal() {
+  const modal = document.querySelector('.modal-overlay');
+  if (modal) {
+    modal.classList.remove('active');
+    setTimeout(() => {
+      modal.remove();
+    }, 300);
+  }
+}
+
+// Fungsi konfirmasi keluar — dengan animasi fade-out
+function confirmExit() {
+  const body = document.body;
+  body.classList.add('fade-out');
+
+  setTimeout(() => {
+    window.location.href = 'button.html'; // Kembali ke halaman button
+  }, 700); // Sesuaikan dengan durasi animasi
+}
+    </script>
+</body>
+</html>
+

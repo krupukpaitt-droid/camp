@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Kabut Lembut</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      height: 100vh;
+      background-image: url('awan.png');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+      color: white;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.6);
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Overlay kabut awal (gelap lembut) */
+    body::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(2px);
+      z-index: -1;
+      transition: background 1.2s cubic-bezier(0.34, 0, 0.6, 1),
+                  backdrop-filter 1.2s cubic-bezier(0.34, 0, 0.6, 1);
+    }
+
+    /* Saat animasi dimulai */
+    body.fade-out::before {
+      background: rgba(255, 255, 255, 0.05); /* hampir transparan, jadi lebih terang */
+      backdrop-filter: blur(0px);
+    }
+
+    .instruction {
+      margin-bottom: 24px;
+      font-size: 22px;
+      font-weight: 500;
+      text-align: center;
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity 1s cubic-bezier(0.3, 0, 0.7, 1),
+                  transform 1s cubic-bezier(0.3, 0, 0.7, 1);
+    }
+
+    body.fade-out .instruction {
+      opacity: 0;
+      transform: translateY(-20px);
+    }
+
+    .next-button {
+      padding: 16px 40px;
+      font-size: 18px;
+      font-weight: bold;
+      color: #000;
+      background-color: #00ffaa;
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 100, 90, 0.4);
+      opacity: 1;
+      transform: translateY(0);
+      transition: 
+        transform 1s cubic-bezier(0.3, 0, 0.7, 1),
+        opacity 1s cubic-bezier(0.3, 0, 0.7, 1),
+        box-shadow 0.5s ease;
+    }
+
+    body.fade-out .next-button {
+      opacity: 0;
+      transform: translateY(120px);
+    }
+
+    /* Hover tetap responsif */
+    .next-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(0, 255, 170, 0.6);
+    }
+
+    /* Responsive kecil */
+    @media (max-width: 480px) {
+      .instruction {
+        font-size: 18px;
+        padding: 0 16px;
+      }
+      .next-button {
+        padding: 14px 32px;
+        font-size: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="instruction">klik buttonnya</div>
+  <button class="next-button" id="nextBtn">Lanjutkan</button>
+
+  <script>
+    document.getElementById('nextBtn').addEventListener('click', function() {
+      document.body.classList.add('fade-out');
+      // Tunggu hingga animasi selesai (1200 ms = 1.2 detik)
+      setTimeout(() => {
+        window.location.href = 'home.html';
+      }, 1200);
+    });
+  </script>
+</body>
+</html>
+

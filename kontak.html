@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Kontak - Open Trip Gunung Nii</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <style>
+        /* === RESET & GLOBAL === */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        html {
+            scroll-behavior: smooth;
+        }
+
+        :root {
+            --primary-bg: #f9f9f9;
+            --navbar-green: #00645A;
+            --navbar-green-light: #008B7E;
+            --accent-glow: #00ffaa;
+            --text-dark: #222;
+            --white: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background-color: var(--primary-bg);
+            color: var(--text-dark);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* === SCROLL EFFECT ON NAVBAR === */
+        body.scrolled .navbar {
+            padding: 0.7rem 1.5rem;
+            background: rgba(0, 100, 90, 0.96);
+            backdrop-filter: blur(8px);
+            box-shadow: 0 6px 25px rgba(0, 100, 90, 0.4);
+        }
+
+        /* === NAVBAR === */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.1rem 1.5rem;
+            background: linear-gradient(90deg, var(--navbar-green), var(--navbar-green-light));
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            transition: all 0.5s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            box-shadow: 0 2px 10px rgba(0, 100, 90, 0.2);
+        }
+
+        .logo {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: white;
+            letter-spacing: -0.3px;
+            text-shadow: 0 0 8px rgba(255,255,255,0.7);
+            cursor: pointer;
+            transition: all 0.4s ease;
+        }
+
+        .logo:hover {
+            transform: scale(1.08) rotate(0.8deg);
+            text-shadow: 0 0 12px var(--accent-glow), 0 0 24px rgba(0, 255, 170, 0.6);
+        }
+
+        .nav-icons {
+            display: flex;
+            gap: 1.2rem;
+        }
+
+        .nav-icons i {
+            font-size: 1.3rem;
+            color: white;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+        }
+
+        .nav-icons i:hover {
+            transform: scale(1.35) rotate(15deg);
+            color: var(--accent-glow);
+            text-shadow: 0 0 12px var(--accent-glow);
+        }
+
+        /* === HAMBURGER & SIDEBAR === */
+        .menu-toggle {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            width: 26px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .menu-toggle span {
+            display: block;
+            height: 2.5px;
+            width: 100%;
+            background: white;
+            border-radius: 2px;
+            transition: all 0.45s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            box-shadow: 0 0 6px rgba(255,255,255,0.8);
+        }
+
+        .menu-toggle:hover span:nth-child(1) { transform: translateY(-2px) scaleX(1.15); }
+        .menu-toggle:hover span:nth-child(3) { transform: translateY(2px) scaleX(1.15); }
+
+        .menu-toggle.active span:nth-child(1) {
+            transform: translateY(9px) rotate(45deg) scaleX(1.1);
+        }
+        .menu-toggle.active span:nth-child(2) {
+            opacity: 0;
+            transform: scaleX(0);
+        }
+        .menu-toggle.active span:nth-child(3) {
+            transform: translateY(-9px) rotate(-45deg) scaleX(1.1);
+        }
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: -300px;
+            width: 300px;
+            height: 100vh;
+            background: linear-gradient(135deg, var(--navbar-green), var(--navbar-green-light));
+            transition: left 0.6s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            z-index: 999;
+            padding-top: 4.5rem;
+            box-shadow: 5px 0 40px rgba(0,0,0,0.7);
+        }
+
+        .sidebar.active { left: 0; }
+
+        .sidebar ul {
+            list-style: none;
+            padding: 1.8rem 2rem;
+        }
+
+        .sidebar li {
+            padding: 1.1rem 0;
+            border-bottom: 1px solid rgba(255,255,255,0.25);
+            opacity: 0;
+            transform: translateX(-40px);
+        }
+
+        .sidebar.active li {
+            animation: slideIn 0.5s forwards;
+            animation-delay: calc(var(--i) * 0.12s);
+        }
+
+        @keyframes slideIn {
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .sidebar li:nth-child(1) { --i: 1; }
+        .sidebar li:nth-child(2) { --i: 2; }
+        .sidebar li:nth-child(3) { --i: 3; }
+        .sidebar li:nth-child(4) { --i: 4; }
+
+        .sidebar a {
+            color: white;
+            text-decoration: none;
+            font-size: 1.15rem;
+            display: block;
+            padding: 0.5rem 0;
+            transition: all 0.4s ease;
+            position: relative;
+        }
+
+        .sidebar a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--accent-glow);
+            transition: width 0.4s ease;
+        }
+
+        .sidebar a:hover {
+            color: var(--accent-glow);
+            padding-left: 12px;
+            text-shadow: 0 0 10px var(--accent-glow);
+            transform: translateX(5px);
+        }
+
+        .sidebar a:hover::after {
+            width: 100%;
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            z-index: 998;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.4s ease;
+        }
+
+        .overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* === PARALLAX HERO === */
+        .parallax-container {
+            margin-top: 80px;
+            height: 70vh;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .parallax-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 120%;
+            background: url('bg.jpg') center/cover no-repeat;
+            background-attachment: fixed;
+            z-index: 1;
+        }
+
+        .parallax-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 2;
+        }
+
+        .parallax-content {
+            position: relative;
+            z-index: 3;
+            text-align: center;
+            color: white;
+            padding: 0 20px;
+            max-width: 800px;
+        }
+
+        .typing-text {
+            font-size: 2.6rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            white-space: nowrap;
+            overflow: hidden;
+            border-right: 3px solid var(--accent-glow);
+            animation: typing 3.5s steps(40, end), blink 1s step-end infinite;
+        }
+
+        @keyframes typing {
+            from { width: 0; }
+            to { width: 100%; }
+        }
+
+        @keyframes blink {
+            50% { border-color: transparent; }
+        }
+
+        .parallax-content p {
+            font-size: 1.2rem;
+            opacity: 0;
+            transform: translateY(15px);
+        }
+
+        .parallax-content p.visible {
+            opacity: 1;
+            transform: translateY(0);
+            transition: opacity 0.8s 0.3s ease, transform 0.8s 0.3s ease;
+        }
+
+        /* === SOCIAL SECTION === */
+        .social-section {
+            padding: 90px 10% 100px;
+            text-align: center;
+        }
+
+        .social-title {
+            font-size: 2.1rem;
+            color: var(--navbar-green);
+            margin-bottom: 50px;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        .social-title.visible {
+            opacity: 1;
+            transform: translateY(0);
+            transition: opacity 0.8s 0.4s ease;
+        }
+
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 50px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        .social-link {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            background: white;
+            color: var(--navbar-green);
+            font-size: 2.2rem;
+            text-decoration: none;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+            transition: all 0.45s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+        }
+
+        .social-link:hover {
+            transform: translateY(-14px) scale(1.15);
+            box-shadow: 0 16px 40px rgba(0,100,90,0.5);
+            color: white;
+        }
+
+        .social-link.whatsapp:hover { background: #25D366; }
+        .social-link.instagram:hover { background: #E1306C; }
+        .social-link.tiktok:hover { background: #000000; }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .typing-text { font-size: 2rem; }
+            .parallax-content p { font-size: 1.05rem; }
+            .social-link { width: 80px; height: 80px; font-size: 1.9rem; }
+            .social-links { gap: 40px; }
+        }
+
+        @media (max-width: 480px) {
+            .typing-text { font-size: 1.7rem; animation: typing 3s steps(30, end); }
+            .social-title { font-size: 1.7rem; }
+            .social-link { width: 70px; height: 70px; font-size: 1.6rem; }
+            .social-links { gap: 30px; }
+        }
+
+        /* === MODAL KELUAR (CONFIRM EXIT) === */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0,0,0,0.6);
+  z-index: 9999;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.3s ease;
+}
+
+.modal-overlay.active {
+  opacity: 1;
+  visibility: visible;
+}
+
+.modal-box {
+  background: white;
+  padding: 2rem;
+  border-radius: 12px;
+  text-align: center;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+  transform: scale(0.9);
+  transition: transform 0.3s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+}
+
+.modal-overlay.active .modal-box {
+  transform: scale(1);
+}
+
+.modal-title {
+  font-size: 1.5rem;
+  margin-bottom: 1rem;
+  color: #333;
+}
+
+.modal-message {
+  margin-bottom: 1.5rem;
+  color: #555;
+}
+
+.modal-buttons {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+}
+
+.modal-btn {
+  padding: 0.6rem 1.2rem;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: all 0.2s ease;
+}
+
+.modal-btn.yes {
+  background-color: #00ffaa;
+  color: #000;
+}
+
+.modal-btn.no {
+  background-color: #f0f0f0;
+  color: #333;
+}
+
+.modal-btn.yes:hover {
+  background-color: #00e699;
+  transform: scale(1.05);
+}
+
+.modal-btn.no:hover {
+  background-color: #e0e0e0;
+  transform: scale(1.05);
+}
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="logo">Kabut Lembut</div>
+        <div class="nav-icons">
+            <i class="fas fa-cog" onclick="showExitModal()" style="cursor: pointer;" title="Keluar"></i>
+            <div class="menu-toggle" id="menu-toggle">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="about.html">Perjalanan</a></li>
+            <li><a href="trip.html">Trip</a></li>
+            <li><a href="kontak.html">Kontak</a></li>
+        </ul>
+    </div>
+
+    <!-- Overlay -->
+    <div class="overlay" id="overlay"></div>
+
+    <!-- Parallax Hero -->
+    <div class="parallax-container">
+        <div class="parallax-bg"></div>
+        <div class="parallax-overlay"></div>
+        <div class="parallax-content">
+            <div class="typing-text">Menjelajah Alam, Mencipta Cerita</div>
+            <p class="fade-in-text">
+                 Setiap langkah adalah petualangan, setiap puncak adalah kenangan.
+            </p>
+        </div>
+    </div>
+
+    <!-- Social Icons -->
+    <section class="social-section">
+        <h2 class="social-title">Just call me</h2>
+        <div class="social-links">
+            <a href="https://wa.me/6285767510188" target="_blank" class="social-link whatsapp" aria-label="WhatsApp">
+                <i class="fab fa-whatsapp"></i>
+            </a>
+            <a href="kosong karena belum buat" target="_blank" class="social-link instagram" aria-label="Instagram">
+                <i class="fab fa-instagram"></i>
+            </a>
+            <a href="kosong karena belum buat" target="_blank" class="social-link tiktok" aria-label="TikTok">
+                <i class="fab fa-tiktok"></i>
+            </a>
+        </div>
+    </section>
+
+    <script>
+        // Navbar scroll effect
+        window.addEventListener('scroll', () => {
+            document.body.classList.toggle('scrolled', window.scrollY > 10);
+        });
+
+        // Sidebar toggle
+        const menuToggle = document.getElementById('menu-toggle');
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('overlay');
+
+        menuToggle.addEventListener('click', () => {
+            menuToggle.classList.toggle('active');
+            sidebar.classList.toggle('active');
+            overlay.classList.toggle('active');
+        });
+
+        overlay.addEventListener('click', () => {
+            menuToggle.classList.remove('active');
+            sidebar.classList.remove('active');
+            overlay.classList.remove('active');
+        });
+
+        document.querySelectorAll('.sidebar li a').forEach(link => {
+            link.addEventListener('click', () => {
+                menuToggle.classList.remove('active');
+                sidebar.classList.remove('active');
+                overlay.classList.remove('active');
+            });
+        });
+
+        // Fade-in text animation
+        document.addEventListener('DOMContentLoaded', () => {
+            setTimeout(() => {
+                document.querySelector('.parallax-content p')?.classList.add('visible');
+            }, 1000);
+            setTimeout(() => {
+                document.querySelector('.social-title')?.classList.add('visible');
+            }, 1200);
+        });
+
+        // Fungsi untuk menampilkan modal keluar
+function showExitModal() {
+  const modalOverlay = document.createElement('div');
+  modalOverlay.className = 'modal-overlay';
+  modalOverlay.innerHTML = `
+    <div class="modal-box">
+      <h3 class="modal-title">Keluar dari Halaman?</h3>
+      <p class="modal-message">Anda akan kembali ke halaman awal.</p>
+      <div class="modal-buttons">
+        <button class="modal-btn no" onclick="closeExitModal()">Batal</button>
+        <button class="modal-btn yes" onclick="confirmExit()">Keluar</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(modalOverlay);
+
+  // Tampilkan dengan animasi
+  setTimeout(() => {
+    modalOverlay.classList.add('active');
+  }, 10);
+
+  // Tutup jika klik luar modal
+  modalOverlay.addEventListener('click', function(e) {
+    if (e.target === modalOverlay) {
+      closeExitModal();
+    }
+  });
+}
+
+// Fungsi tutup modal
+function closeExitModal() {
+  const modal = document.querySelector('.modal-overlay');
+  if (modal) {
+    modal.classList.remove('active');
+    setTimeout(() => {
+      modal.remove();
+    }, 300);
+  }
+}
+
+// Fungsi konfirmasi keluar — dengan animasi fade-out
+function confirmExit() {
+  const body = document.body;
+  body.classList.add('fade-out');
+
+  setTimeout(() => {
+    window.location.href = 'button.html'; // Kembali ke halaman button
+  }, 700); // Sesuaikan dengan durasi animasi
+}
+    </script>
+</body>
+</html>
+

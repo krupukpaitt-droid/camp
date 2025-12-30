@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Perjalanan - Open Trip Gunung Nii</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <style>
+        /* Reset & Global */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        html {
+            scroll-behavior: smooth;
+        }
+
+        :root {
+            --primary-bg: #f0f0f0;
+            --navbar-green: #00645A;
+            --navbar-green-light: #008B7E;
+            --text-dark: #333;
+            --white: #ffffff;
+            --gray-light: #e0e0e0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--primary-bg);
+            color: var(--text-dark);
+            overflow-x: hidden;
+        }
+
+        /* Animasi fade-out untuk keluar */
+        body.fade-out {
+            opacity: 0 !important;
+            transition: opacity 0.7s cubic-bezier(0.34, 0.8, 0.4, 1);
+        }
+
+        /* Navbar */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 1.5rem;
+            background: linear-gradient(90deg, var(--navbar-green), var(--navbar-green-light));
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+            box-shadow: 0 4px 15px rgba(0, 100, 90, 0.3);
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+        }
+
+        .logo {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: var(--white);
+            text-shadow: 0 0 5px rgba(255,255,255,0.7);
+        }
+
+        .nav-icons {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .nav-icons i {
+            font-size: 1.2rem;
+            cursor: pointer;
+            color: var(--white);
+            transition: transform 0.3s ease, color 0.3s ease;
+        }
+
+        .nav-icons i:hover {
+            transform: scale(1.2) rotate(8deg);
+            color: #00ffaa;
+            text-shadow: 0 0 10px #00ffaa;
+        }
+
+        /* Hamburger & Sidebar */
+        .menu-toggle {
+            position: relative;
+            width: 24px;
+            height: 18px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .menu-toggle span {
+            display: block;
+            width: 100%;
+            height: 2px;
+            background-color: var(--white);
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            box-shadow: 0 0 5px rgba(255,255,255,0.7);
+        }
+        .menu-toggle.active span:nth-child(1) {
+            transform: translateY(8px) rotate(45deg);
+        }
+        .menu-toggle.active span:nth-child(2) {
+            opacity: 0;
+        }
+        .menu-toggle.active span:nth-child(3) {
+            transform: translateY(-8px) rotate(-45deg);
+        }
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: -300px;
+            width: 300px;
+            height: 100vh;
+            background: linear-gradient(135deg, var(--navbar-green), var(--navbar-green-light));
+            transition: left 0.5s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            z-index: 999;
+            padding-top: 4rem;
+            box-shadow: 5px 0 30px rgba(0,0,0,0.6);
+        }
+        .sidebar.active {
+            left: 0;
+        }
+
+        .sidebar ul {
+            list-style: none;
+            padding: 1.5rem 2rem;
+        }
+
+        .sidebar li {
+            padding: 1rem 0;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+            opacity: 0;
+            transform: translateX(-30px);
+        }
+
+        .sidebar.active li {
+            animation: slideIn 0.4s forwards;
+            animation-delay: calc(var(--i) * 0.1s);
+        }
+
+        @keyframes slideIn {
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .sidebar li:nth-child(1) { --i: 1; }
+        .sidebar li:nth-child(2) { --i: 2; }
+        .sidebar li:nth-child(3) { --i: 3; }
+        .sidebar li:nth-child(4) { --i: 4; }
+
+        .sidebar li a {
+            color: var(--white);
+            text-decoration: none;
+            font-size: 1.1rem;
+            display: block;
+            padding: 0.5rem 0;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar li a:hover {
+            color: #00ffaa;
+            padding-left: 0.8rem;
+            text-shadow: 0 0 8px #00ffaa;
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            z-index: 998;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease;
+        }
+
+        .overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* Konten Utama */
+        .about-section {
+            margin-top: 80px;
+            padding: 60px 5%;
+        }
+
+        /* === JUDUL DENGAN GARIS ANIMASI === */
+        .section-title {
+            font-size: 2.5rem;
+            color: var(--navbar-green);
+            text-align: center;
+            margin-bottom: 30px;
+            position: relative;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        .section-title.visible {
+            opacity: 1;
+            transform: translateY(0);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%) scaleX(0);
+            width: 80px;
+            height: 3px;
+            background: linear-gradient(to right, var(--navbar-green), #00ffaa);
+            border-radius: 2px;
+            transition: transform 0.8s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+        }
+
+        .section-title.visible::after {
+            transform: translateX(-50%) scaleX(1);
+        }
+
+        .section-subtitle {
+            text-align: center;
+            color: var(--text-dark);
+            font-size: 1.1rem;
+            margin-bottom: 40px;
+            line-height: 1.6;
+            opacity: 0;
+            transform: translateY(15px);
+        }
+
+        .section-subtitle.visible {
+            opacity: 1;
+            transform: translateY(0);
+            transition: opacity 0.8s 0.2s ease, transform 0.8s 0.2s ease;
+        }
+
+        /* === GALLERY - FOTO LEBIH PANJANG === */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .gallery-item {
+            position: relative;
+            overflow: hidden;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+            height: 300px; /* ✅ LEBIH PANJANG */
+            background: var(--gray-light);
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        .gallery-item.visible {
+            opacity: 1;
+            transform: translateY(0);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+
+        /* Delay berurutan */
+        .gallery-item:nth-child(1).visible { transition-delay: 0.1s; }
+        .gallery-item:nth-child(2).visible { transition-delay: 0.2s; }
+        .gallery-item:nth-child(3).visible { transition-delay: 0.3s; }
+        .gallery-item:nth-child(4).visible { transition-delay: 0.4s; }
+        .gallery-item:nth-child(5).visible { transition-delay: 0.5s; }
+        .gallery-item:nth-child(6).visible { transition-delay: 0.6s; }
+
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.6s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+        }
+
+        .gallery-item:hover img {
+            transform: scale(1.12);
+        }
+
+        .gallery-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to top, rgba(0,0,0,0.8), transparent 60%);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .gallery-item:hover::before {
+            opacity: 1;
+        }
+
+        .gallery-caption {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            right: 20px;
+            color: white;
+            font-size: 0.95rem;
+            font-weight: 500;
+            line-height: 1.4;
+            transform: translateY(20px);
+            opacity: 0;
+            transition: all 0.4s ease;
+        }
+
+        .gallery-item:hover .gallery-caption {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .gallery-grid {
+                grid-template-columns: 1fr;
+            }
+            .gallery-item {
+                height: 250px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .section-title {
+                font-size: 2rem;
+            }
+            .gallery-item {
+                height: 220px;
+            }
+            .gallery-caption {
+                font-size: 0.85rem;
+                bottom: 15px;
+                left: 15px;
+                right: 15px;
+            }
+        }
+
+        /* === MODAL KELUAR === */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.6);
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-box {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transform: scale(0.9);
+            transition: transform 0.3s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+        }
+
+        .modal-overlay.active .modal-box {
+            transform: scale(1);
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: #333;
+        }
+
+        .modal-message {
+            margin-bottom: 1.5rem;
+            color: #555;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+        }
+
+        .modal-btn {
+            padding: 0.6rem 1.2rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.2s ease;
+        }
+
+        .modal-btn.yes {
+            background-color: #00ffaa;
+            color: #000;
+        }
+
+        .modal-btn.no {
+            background-color: #f0f0f0;
+            color: #333;
+        }
+
+        .modal-btn.yes:hover {
+            background-color: #00e699;
+            transform: scale(1.05);
+        }
+
+        .modal-btn.no:hover {
+            background-color: #e0e0e0;
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="logo">Kabut Lembut</div>
+        <div class="nav-icons">
+            <i class="fas fa-cog" onclick="showExitModal()" title="Keluar"></i>
+            <div class="menu-toggle" id="menu-toggle">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="about.html">Perjalanan</a></li>
+            <li><a href="trip.html">Trip</a></li>
+            <li><a href="kontak.html">Kontak</a></li>
+        </ul>
+    </div>
+    <div class="overlay" id="overlay"></div>
+
+    <!-- Konten -->
+    <section class="about-section">
+        <h1 class="section-title">Our Journey</h1>
+        <p class="section-subtitle">
+            Setiap jejak di atas puncak adalah cerita yang layak diceritakan. Di sini, kami mengabadikan momen-momen 
+            petualangan bersama para pendaki yang berani menaklukkan alam.
+        </p>
+
+        <div class="gallery-grid">
+            <div class="gallery-item">
+                <img src="ab1.png" alt="Sunrise at Puncak" />
+                <div class="gallery-caption">Kita memulai pendakian kita di pos 1 setelah registrasi.</div>
+            </div>
+            <div class="gallery-item">
+                <img src="ab2.jpg" alt="Camping Under Stars" />
+                <div class="gallery-caption">Perjalanan dimulai dengan naik murni hujan hujanan menuju titik awal pendakian di Berastagi.</div>
+            </div>
+            <div class="gallery-item">
+                <img src="ab3.jpg" alt="Team Celebration" />
+                <div class="gallery-caption">Kita berjalan menuju pos 2 dengan jalanan yang landai dengan view kabut dan pemandangan pos 2 yang menakjubkan.</div>
+            </div>
+            <div class="gallery-item">
+                <img src="ab4.jpg" alt="Misty Valley" />
+                <div class="gallery-caption">Lembah kabut yang menenangkan — alam yang mengajarkan ketenangan.</div>
+            </div>
+            <div class="gallery-item">
+                <img src="ab5.jpg" alt="Trail Adventure" />
+                <div class="gallery-caption">Sebelum kita bergerak menuju pos 1, kita menyempatkan diri singgah untuk membeli keperluan kita.</div>
+            </div>
+            <div class="gallery-item">
+                <img src="ab6.jpg" alt="Campfire Nights" />
+                <div class="gallery-caption">Trek menuju Takal kuda sangat ekstrim dikarenakan treknya beerlumpur dan sangat terjal.</div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // Sidebar
+        const menuToggle = document.getElementById('menu-toggle');
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('overlay');
+
+        menuToggle.addEventListener('click', () => {
+            menuToggle.classList.toggle('active');
+            sidebar.classList.toggle('active');
+            overlay.classList.toggle('active');
+        });
+
+        overlay.addEventListener('click', () => {
+            menuToggle.classList.remove('active');
+            sidebar.classList.remove('active');
+            overlay.classList.remove('active');
+        });
+
+        document.querySelectorAll('.sidebar li a').forEach(link => {
+            link.addEventListener('click', () => {
+                menuToggle.classList.remove('active');
+                sidebar.classList.remove('active');
+                overlay.classList.remove('active');
+            });
+        });
+
+        // Animasi masuk
+        document.addEventListener('DOMContentLoaded', () => {
+            // Judul & subtitle
+            document.querySelector('.section-title')?.classList.add('visible');
+            setTimeout(() => {
+                document.querySelector('.section-subtitle')?.classList.add('visible');
+            }, 200);
+
+            // Galeri (observer untuk scroll)
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            document.querySelectorAll('.gallery-item').forEach(item => {
+                observer.observe(item);
+            });
+        });
+
+        // === MODAL KELUAR ===
+        function showExitModal() {
+            const modal = document.createElement('div');
+            modal.className = 'modal-overlay';
+            modal.innerHTML = `
+                <div class="modal-box">
+                    <h3 class="modal-title">Keluar dari Halaman?</h3>
+                    <p class="modal-message">Anda akan kembali ke halaman awal.</p>
+                    <div class="modal-buttons">
+                        <button class="modal-btn no" onclick="closeExitModal()">Batal</button>
+                        <button class="modal-btn yes" onclick="confirmExit()">Keluar</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+            setTimeout(() => modal.classList.add('active'), 10);
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) closeExitModal();
+            });
+        }
+
+        function closeExitModal() {
+            const modal = document.querySelector('.modal-overlay');
+            if (modal) {
+                modal.classList.remove('active');
+                setTimeout(() => modal.remove(), 300);
+            }
+        }
+
+        function confirmExit() {
+            document.body.classList.add('fade-out');
+            setTimeout(() => {
+                window.location.href = 'button.html';
+            }, 700);
+        }
+    </script>
+</body>
+</html>
+
